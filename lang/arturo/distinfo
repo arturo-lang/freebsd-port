@@ -1,3 +1,5 @@
-TIMESTAMP = 1768997320
-SHA256 (arturo-0.10.0-freebsd-amd64.zip) = aaafd8d7d94ee1d3c4643b6b81a080a3230b8fc2e9b063918625ed5d44b27e63
-SIZE (arturo-0.10.0-freebsd-amd64.zip) = 4432058
+TIMESTAMP = TODO
+SHA256 (arturo-0.11.0-freebsd-amd64.zip) = TODO
+SIZE (arturo-0.11.0-freebsd-amd64.zip) = TODO
+SHA256 (arturo-0.11.0-freebsd-arm64.zip) = TODO
+SIZE (arturo-0.11.0-freebsd-arm64.zip) = TODO

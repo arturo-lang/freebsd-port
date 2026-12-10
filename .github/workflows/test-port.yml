@@ -67,7 +67,7 @@ jobs:
             portlint -A
 
             echo "=== Installing dependency packages ==="
-            pkg install -y $PKGS
+            [ -z "$PKGS" ] || pkg install -y $PKGS
 
             echo "=== Fetch / checksum / stage ==="
             make BATCH=yes fetch checksum stage
@@ -221,44 +221,45 @@ jobs:
           echo "Verifying Distfile Download"
           echo "=========================================="
           
-          FULL_URL="https://arturo-lang.io/files/arturo-0.10.0-freebsd-amd64.zip"
-          
-          echo "Testing download from: $FULL_URL"
-          echo ""
-          
-          if ! curl --fail --head --silent "$FULL_URL" > /dev/null; then
-            echo "❌ ERROR: Distfile not accessible"
-            exit 1
-          fi
-          echo "✅ Distfile is accessible"
-          
-          curl -L -o /tmp/arturo.zip "$FULL_URL"
-          
-          EXPECTED_SHA256=$(grep "^SHA256" lang/arturo/distinfo | awk '{print $4}' | tr -d ')')
-          ACTUAL_SHA256=$(sha256sum /tmp/arturo.zip | awk '{print $1}')
-          
-          echo ""
-          echo "Expected SHA256: $EXPECTED_SHA256"
-          echo "Actual SHA256:   $ACTUAL_SHA256"
-          
-          if [ "$EXPECTED_SHA256" != "$ACTUAL_SHA256" ]; then
-            echo "❌ ERROR: Checksum mismatch!"
-            exit 1
-          fi
-          echo "✅ Checksum matches!"
-          
-          EXPECTED_SIZE=$(grep "^SIZE" lang/arturo/distinfo | awk '{print $4}' | tr -d ')')
-          ACTUAL_SIZE=$(stat -c%s /tmp/arturo.zip)
-          
-          echo ""
-          echo "Expected size: $EXPECTED_SIZE bytes"
-          echo "Actual size:   $ACTUAL_SIZE bytes"
-          
-          if [ "$EXPECTED_SIZE" != "$ACTUAL_SIZE" ]; then
-            echo "❌ ERROR: Size mismatch!"
-            exit 1
-          fi
-          echo "✅ Size matches!"
+          VERSION=$(awk '$1 == "DISTVERSION=" {print $2}' lang/arturo/Makefile)
+
+          for arch in amd64 arm64; do
+            FILE="arturo-$VERSION-freebsd-$arch.zip"
+            FULL_URL="https://arturo-lang.io/files/$FILE"
+
+            echo ""
+            echo "Testing download from: $FULL_URL"
+
+            if ! curl --fail --location --silent --show-error -o /tmp/arturo.zip "$FULL_URL"; then
+              echo "❌ ERROR: Distfile not accessible"
+              exit 1
+            fi
+            echo "✅ Distfile is accessible"
+
+            EXPECTED_SHA256=$(awk -v f="($FILE)" '$1 == "SHA256" && $2 == f {print $4}' lang/arturo/distinfo)
+            ACTUAL_SHA256=$(sha256sum /tmp/arturo.zip | awk '{print $1}')
+
+            echo "Expected SHA256: $EXPECTED_SHA256"
+            echo "Actual SHA256:   $ACTUAL_SHA256"
+
+            if [ "$EXPECTED_SHA256" != "$ACTUAL_SHA256" ]; then
+              echo "❌ ERROR: Checksum mismatch!"
+              exit 1
+            fi
+            echo "✅ Checksum matches!"
+
+            EXPECTED_SIZE=$(awk -v f="($FILE)" '$1 == "SIZE" && $2 == f {print $4}' lang/arturo/distinfo)
+            ACTUAL_SIZE=$(stat -c%s /tmp/arturo.zip)
+
+            echo "Expected size: $EXPECTED_SIZE bytes"
+            echo "Actual size:   $ACTUAL_SIZE bytes"
+
+            if [ "$EXPECTED_SIZE" != "$ACTUAL_SIZE" ]; then
+              echo "❌ ERROR: Size mismatch!"
+              exit 1
+            fi
+            echo "✅ Size matches!"
+          done
           
           echo ""
           echo "=========================================="

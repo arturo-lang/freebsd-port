@@ -1,8 +1,8 @@
 PORTNAME=	arturo
-DISTVERSION=	0.10.0
+DISTVERSION=	0.11.0
 CATEGORIES=	lang
 MASTER_SITES=	https://arturo-lang.io/files/
-DISTNAME=	${PORTNAME}-${DISTVERSION}-freebsd-amd64
+DISTNAME=	${PORTNAME}-${DISTVERSION}-freebsd-${ARCH:S/aarch64/arm64/}
 
 MAINTAINER=	yaniszaf@gmail.com
 COMMENT=	Simple, expressive & portable programming language
@@ -10,17 +10,9 @@ WWW=		https://arturo-lang.io/
 
 LICENSE=	MIT
 
-ONLY_FOR_ARCHS=	amd64
+ONLY_FOR_ARCHS=	aarch64 amd64
 
-LIB_DEPENDS=	libgmp.so:math/gmp \
-		libiconv.so:converters/libiconv \
-		libmpfr.so:math/mpfr \
-		libsoup-3.0.so:devel/libsoup3 \
-		libwebkit2gtk-4.1.so:www/webkit2-gtk@41
-
-USES=		gnome xorg zip
-USE_GNOME=	atk cairo gdkpixbuf glib20 gtk30 pango
-USE_XORG=	xcb
+USES=		zip
 
 NO_BUILD=	yes
 NO_WRKSUBDIR=	yes
